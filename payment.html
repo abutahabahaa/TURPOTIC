@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — TURPOTIC Gallery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="header-mount"></div>
+
+<section class="pay-page">
+  <div class="wrap">
+    <div class="pay-head">
+      <span class="eyebrow">Secure Checkout</span>
+      <h1>Confirm Your Order</h1>
+    </div>
+
+    <div class="pay-grid">
+      <!-- PAYMENT FORM -->
+      <div class="pay-card">
+        <div class="secure-banner">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <div><b>Secure Encryption</b><p>Your payment data is protected by bank-level SSL encryption.</p></div>
+        </div>
+
+        <form id="payForm" novalidate>
+          <div class="field" id="f-name">
+            <label>Cardholder Name</label>
+            <input type="text" id="cardName" placeholder="Alexander Whetic" autocomplete="cc-name">
+            <div class="err">Please enter the cardholder name.</div>
+          </div>
+          <div class="field" id="f-num">
+            <label>Card Number</label>
+            <input type="text" id="cardNum" placeholder="0000 0000 0000 0000" inputmode="numeric" maxlength="19" autocomplete="cc-number">
+            <div class="err">Enter a valid 16-digit card number.</div>
+          </div>
+          <div class="field-row">
+            <div class="field" id="f-exp">
+              <label>Expiry Date</label>
+              <input type="text" id="cardExp" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp">
+              <div class="err">Enter a valid date (MM/YY).</div>
+            </div>
+            <div class="field" id="f-cvv">
+              <label>CVV / CVC</label>
+              <input type="text" id="cardCvv" placeholder="•••" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+              <div class="err">Enter the 3-digit code.</div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark btn-block" style="margin-top:8px">Pay Now</button>
+        </form>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <aside class="summary" id="summary"></aside>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+<script src="script.js"></script>
+<script>
+mountChrome('buy');
+
+/* ---- Build order summary from cart ---- */
+function renderSummary(){
+  const el = document.getElementById('summary');
+  const cart = getCart();
+  let items = cart;
+  // fallback demo item if cart empty (matches mockup)
+  if(items.length === 0){ items = [{ id:'car-etron', qty:1 }]; }
+
+  const lead = findVehicle(items[0].id);
+  const base = cartTotal() || lead.price;
+  const taxable = base;
+  const tax = Math.round(taxable * 0.08);
+  const upgrade = lead.type === 'rent' ? 0 : 2000;
+  const total = base + tax + upgrade;
+
+  const extraLines = lead.type === 'rent'
+    ? `<div class="sum-line"><span>Concierge Delivery</span><b class="free">Free</b></div>`
+    : `<div class="sum-line"><span>Carbon Package Upgrade</span><b>${money(upgrade)}</b></div>
+       <div class="sum-line"><span>Shipping & Handling</span><b class="free">Free</b></div>`;
+
+  el.innerHTML = `
+    <div class="summary-media">
+      <span class="tag">Premium Build</span>
+      <img src="${lead.img}" alt="${lead.name}" onerror="this.style.display='none'">
+    </div>
+    <h3>${lead.name}</h3>
+    <div class="sub">${lead.sub}</div>
+    <div class="sum-line"><span>Vehicle Base Price</span><b>${money(base)}</b></div>
+    ${extraLines}
+    <div class="sum-line"><span>Estimated Tax (8%)</span><b>${money(tax)}</b></div>
+    ${items.length>1 ? `<div class="sum-line"><span>Additional items</span><b>${items.length-1}</b></div>`:''}
+    <div class="sum-total">
+      <span class="lbl">Total Investment</span>
+      <span class="amt">${money(total)}</span>
+    </div>`;
+}
+renderSummary();
+
+/* ---- Card formatting ---- */
+const numI = document.getElementById('cardNum');
+numI.addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g,'').slice(0,16);
+  e.target.value = v.replace(/(.{4})/g,'$1 ').trim();
+});
+const expI = document.getElementById('cardExp');
+expI.addEventListener('input', e => {
+  let v = e.target.value.replace(/\D/g,'').slice(0,4);
+  if(v.length >= 3) v = v.slice(0,2)+' / '+v.slice(2);
+  e.target.value = v;
+});
+document.getElementById('cardCvv').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); });
+
+/* ---- Validation + submit ---- */
+function invalid(id, bad){ document.getElementById(id).classList.toggle('invalid', bad); return !bad; }
+document.getElementById('payForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('cardName').value.trim();
+  const num  = document.getElementById('cardNum').value.replace(/\s/g,'');
+  const exp  = document.getElementById('cardExp').value.replace(/\s/g,'');
+  const cvv  = document.getElementById('cardCvv').value;
+
+  let ok = true;
+  ok &= invalid('f-name', name.length < 2);
+  ok &= invalid('f-num', num.length !== 16);
+  ok &= invalid('f-exp', !/^\d{2}\/\d{2}$/.test(exp.replace(/\//,'/')) || +exp.slice(0,2) > 12 || +exp.slice(0,2) < 1);
+  ok &= invalid('f-cvv', cvv.length < 3);
+
+  if(!ok){ toast('Please correct the highlighted fields.'); return; }
+
+  // success
+  const user = currentUser();
+  const orders = readStore('turpotic_orders', []);
+  const cart = getCart().length ? getCart() : [{id:'car-etron', qty:1}];
+  cart.forEach(i => orders.push({ ...i, date: new Date().toISOString() }));
+  writeStore('turpotic_orders', orders);
+  setCart([]);
+
+  document.querySelector('.pay-grid').innerHTML = `
+    <div class="pay-card" style="grid-column:1/-1;text-align:center;padding:60px 30px">
+      <div style="width:72px;height:72px;border-radius:24px;background:var(--green);display:grid;place-items:center;margin:0 auto 22px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" width="34"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1 style="font-size:32px;margin-bottom:10px">Payment Confirmed</h1>
+      <p style="color:var(--muted);max-width:420px;margin:0 auto 28px">Thank you, ${name.split(' ')[0]}. Your acquisition has been processed. A concierge will contact you within 24 hours to arrange delivery.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="profile.html" class="btn btn-dark">View My Garage</a>
+        <a href="buy.html" class="btn btn-light">Continue Browsing</a>
+      </div>
+    </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>

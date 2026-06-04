@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — TURPOTIC Gallery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="header-mount"></div>
+
+<section class="profile-page">
+  <div class="wrap">
+    <div class="profile-head">
+      <div class="ph-inner">
+        <div class="avatar" id="avatar">A</div>
+        <div>
+          <h1 id="userName">Member</h1>
+          <div class="pid" id="userEmail">member@turpotic.com</div>
+        </div>
+        <div class="ph-stats">
+          <div class="ph-stat"><b id="statOrders">0</b><span>Acquisitions</span></div>
+          <div class="ph-stat"><b id="statCart">0</b><span>In Cart</span></div>
+          <div class="ph-stat"><b id="statSince">2026</b><span>Member Since</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <!-- LEFT: account details -->
+      <div class="panel">
+        <h3>Account Details</h3>
+        <div class="info-row"><span>Full Name</span><b id="iName">—</b></div>
+        <div class="info-row"><span>Email</span><b id="iEmail">—</b></div>
+        <div class="info-row"><span>Membership</span><b style="color:var(--blue)">Collector Tier</b></div>
+        <div class="info-row"><span>Concierge</span><b>Assigned</b></div>
+        <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">
+          <a href="buy.html" class="btn btn-blue btn-block">Browse Inventory</a>
+          <button class="btn btn-light btn-block logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: garage + cart -->
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div class="panel">
+          <h3>My Garage</h3>
+          <div id="ordersList"></div>
+        </div>
+        <div class="panel">
+          <h3>Active Cart</h3>
+          <div id="cartList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+<script src="script.js"></script>
+<script>
+mountChrome('home');
+
+// require login
+if(!isLoggedIn()){ window.location.href = 'login.html'; }
+
+const user = currentUser() || { name:'Member', email:'member@turpotic.com', since:2026 };
+document.getElementById('userName').textContent = user.name;
+document.getElementById('userEmail').textContent = user.email;
+document.getElementById('iName').textContent = user.name;
+document.getElementById('iEmail').textContent = user.email;
+document.getElementById('avatar').textContent = (user.name[0]||'A').toUpperCase();
+document.getElementById('statSince').textContent = user.since || 2026;
+
+const orders = readStore('turpotic_orders', []);
+document.getElementById('statOrders').textContent = orders.length;
+document.getElementById('statCart').textContent = cartCount();
+
+function vehLine(item, isOrder){
+  const v = findVehicle(item.id); if(!v) return '';
+  const suffix = v.type==='rent' ? '/day' : '';
+  return `<div class="order-item">
+    <div class="order-thumb"><img src="${v.img}" onerror="this.style.display='none'"></div>
+    <div class="order-info"><h4>${v.name}</h4><span>${v.brand} · ${v.type==='rent'?'Rental':'Purchase'}${item.qty>1?' · x'+item.qty:''}</span></div>
+    <div class="order-price">${money(v.price)}${suffix}</div>
+  </div>`;
+}
+
+const ol = document.getElementById('ordersList');
+ol.innerHTML = orders.length
+  ? orders.map(o=>vehLine(o,true)).join('')
+  : `<p style="color:var(--muted);font-size:14px;padding:10px 0">No acquisitions yet. <a href="buy.html" style="color:var(--blue);font-weight:700">Start your collection →</a></p>`;
+
+const cl = document.getElementById('cartList');
+const cart = getCart();
+cl.innerHTML = cart.length
+  ? cart.map(c=>vehLine(c,false)).join('') + `<div style="margin-top:16px"><button class="btn btn-dark btn-block" onclick="goCheckout()">Checkout · ${money(cartTotal())}</button></div>`
+  : `<p style="color:var(--muted);font-size:14px;padding:10px 0">Your cart is empty.</p>`;
+</script>
+</body>
+</html>

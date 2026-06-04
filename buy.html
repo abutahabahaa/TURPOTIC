@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy a Car — TURPOTIC Gallery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="header-mount"></div>
+
+<!-- SPLIT HERO -->
+<section class="split-hero">
+  <div class="split-dark">
+    <h1>Find your<br>Dream Car</h1>
+  </div>
+  <div class="split-light">
+    <div>
+      <h2>Sell your <span class="accent">Car</span></h2>
+      <p>Discover precision vehicles tailored to your lifestyle. Performance, luxury, and reliability — all in one place.</p>
+      <a href="login.html" class="btn btn-dark">Get Started</a>
+    </div>
+  </div>
+  <div class="split-hero-vehicle">
+    <img src="images/car1.png" alt="Sports car">
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="catalog">
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="filter-pills">
+        <button class="pill active" data-cat="all">All Models</button>
+        <button class="pill" data-cat="electric">Electric</button>
+        <button class="pill" data-cat="grand-touring">Grand Touring</button>
+        <button class="pill" data-cat="super-sport">Super Sport</button>
+        <button class="pill" data-cat="luxury-suv">Luxury SUV</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="tool-left">
+          <div class="select-wrap"><select class="tb-select" id="brandSelect"></select></div>
+          <div class="select-wrap">
+            <select class="tb-select" id="sortSelect">
+              <option value="featured">Sort: Featured</option>
+              <option value="high">Price: High to Low</option>
+              <option value="low">Price: Low to High</option>
+              <option value="name">Name: A–Z</option>
+            </select>
+          </div>
+          <div class="cat-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="catSearchInput" type="text" placeholder="Search inventory…">
+          </div>
+        </div>
+        <div class="results-count" id="resultsCount"></div>
+      </div>
+    </div>
+
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <div class="load-more">
+      <button class="btn btn-light" onclick="toast('You have reached the end of available inventory.')">Explore More Inventory ↓</button>
+      <div class="pagenum">Page 1 of 1</div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+<script src="script.js"></script>
+<script>mountChrome('buy'); initCatalog('buy');</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent a Car — TURPOTIC Gallery</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="header-mount"></div>
+
+<!-- RENT HERO -->
+<section class="rent-hero">
+  <div class="wrap">
+    <div class="rent-hero-grid">
+      <div>
+        <span class="badge-pill reveal d1" style="background:var(--lav-2);border-color:var(--lav-2);color:var(--blue)"><span class="dot" style="background:var(--blue);box-shadow:0 0 12px var(--blue)"></span> Premium Performance Fleet</span>
+        <h1 class="reveal d2">Rent the<span class="accent">Extraordinary</span></h1>
+        <p class="reveal d3">A curated fleet of automotive masterpieces. Where engineering excellence meets unparalleled aesthetic design.</p>
+        <div class="cta reveal d4">
+          <a href="#fleet" class="btn btn-dark">Explore Fleet</a>
+          <a href="#why" class="btn btn-light">View Concierge</a>
+        </div>
+      </div>
+      <div class="rent-visual reveal d3">
+        <div style="position:absolute;font-family:var(--font-d);font-weight:800;font-size:26px;color:var(--ink);opacity:.25">G63 AMG</div>
+        <img src="https://images.unsplash.com/photo-1520031441872-265e4ff70366?w=800&q=80" alt="G63 AMG" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLEET CATALOG -->
+<section class="catalog" id="fleet">
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="filter-pills">
+        <button class="pill active" data-cat="all">All Vehicles</button>
+        <button class="pill" data-cat="sport">Sport</button>
+        <button class="pill" data-cat="executive">Executive</button>
+        <button class="pill" data-cat="off-road">Off-Road</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="tool-left">
+          <div class="select-wrap"><select class="tb-select" id="brandSelect"></select></div>
+          <div class="select-wrap">
+            <select class="tb-select" id="sortSelect">
+              <option value="featured">Sort: Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+              <option value="name">Name: A–Z</option>
+            </select>
+          </div>
+          <div class="cat-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="catSearchInput" type="text" placeholder="Search the fleet…">
+          </div>
+        </div>
+        <div class="results-count" id="resultsCount"></div>
+      </div>
+    </div>
+
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <!-- WHY RENT -->
+    <div class="why" id="why">
+      <div class="why-features">
+        <div class="why-feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h4>Full Coverage</h4>
+          <p>Comprehensive premium insurance included with every high-end rental.</p>
+        </div>
+        <div class="why-feat">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <h4>Concierge Delivery</h4>
+          <p>We deliver your vehicle to your doorstep or airport terminal.</p>
+        </div>
+      </div>
+      <div class="why-copy">
+        <h2>Why Rent From the Gallery?</h2>
+        <p>Our vehicles are more than machines — they are curated experiences. Each rental undergoes a 120-point precision check to ensure absolute performance and aesthetic perfection.</p>
+        <a href="login.html">Learn About Our Standards →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-mount"></div>
+<script src="script.js"></script>
+<script>mountChrome('rent'); initCatalog('rent');</script>
+</body>
+</html>
